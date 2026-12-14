@@ -28,4 +28,17 @@ systemctl enable podman.socket
 
 # ProtonVPN (beta repo)
 cp /ctx/protonvpn-beta.repo /etc/yum.repos.d/
+
+# proton-vpn-daemon's %posttrans calls systemctl against a live systemd,
+# which doesn't exist during a container build. Shim systemctl so it can't fail.
+mv /usr/bin/systemctl /usr/bin/systemctl.real
+printf '#!/bin/sh\n/usr/bin/systemctl.real "$@" || true\n' > /usr/bin/systemctl
+chmod +x /usr/bin/systemctl
+
 dnf5 install -y proton-vpn-gnome-desktop
+
+# restore the real systemctl
+mv -f /usr/bin/systemctl.real /usr/bin/systemctl
+
+# make sure the daemon is enabled at boot
+systemctl enable me.proton.vpn.split_tunneling.service
