@@ -25,3 +25,7 @@ dnf5 install -y tmux
 #### Example for enabling a System Unit File
 
 systemctl enable podman.socket
+
+# ProtonVPN (beta repo)
+cp /ctx/protonvpn-beta.repo /etc/yum.repos.d/
+dnf5 install -y proton-vpn-gnome-desktop
